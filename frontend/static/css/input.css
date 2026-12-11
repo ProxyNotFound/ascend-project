@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@source "../../templates";
+@source "../../../backend";
+
+@theme {
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+
+  --color-white: #241b33;
+
+  --color-slate-50: #15111f;
+  --color-slate-100: #1c1628;
+  --color-slate-200: #49365f;
+  --color-slate-300: #5c4775;
+  --color-slate-400: #8976a2;
+  --color-slate-500: #c4b5fd;
+  --color-slate-600: #d8c8ed;
+  --color-slate-700: #f3e8ff;
+  --color-slate-800: #20172c;
+  --color-slate-900: #f3e8ff;
+  --color-slate-950: #f3e8ff;
+
+  --color-indigo-50: #281c39;
+  --color-indigo-100: #e9d5ff;
+  --color-indigo-200: #d8b4fe;
+  --color-indigo-300: #c084fc;
+  --color-indigo-400: #a855f7;
+  --color-indigo-500: #a855f7;
+  --color-indigo-600: #a855f7;
+  --color-indigo-700: #9333ea;
+  --color-indigo-800: #7e22ce;
+  --color-indigo-900: #e9d5ff;
+  --color-indigo-950: #f3e8ff;
+
+  --color-emerald-50: #1c481d;
+  --color-emerald-100: #285329;
+  --color-emerald-600: #9bbc0f;
+  --color-emerald-700: #c6ff00;
+
+  --color-rose-50: #382d20;
+  --color-rose-100: #4b3424;
+  --color-rose-200: #68432a;
+  --color-rose-600: #824833;
+  --color-rose-700: #e08b66;
+
+  --color-amber-50: #3a2a19;
+  --color-amber-800: #fcd34d;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+
+  input:not([type="checkbox"]):not([type="hidden"]),
+  select,
+  textarea {
+    @apply w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700 shadow-sm outline-none transition;
+  }
+
+  input[type="checkbox"] {
+    @apply size-4 rounded-sm border-slate-300 bg-slate-100 text-indigo-600;
+  }
+
+  label {
+    @apply mb-1 block text-sm font-medium text-slate-700;
+  }
+}
+
+input:not([type="checkbox"]):not([type="hidden"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #c084fc;
+  box-shadow: 0 0 0 3px rgb(192 132 252 / 22%), 0 0 14px rgb(168 85 247 / 18%);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #c4b5fd;
+  opacity: 1;
+}
+
+.bg-white {
+  background-color: #241b33;
+}
+
+.text-white {
+  color: #f3e8ff;
+}
+
+.bg-indigo-600.text-slate-950,
+.bg-indigo-600.text-white,
+.bg-emerald-600.text-white {
+  color: #15111f;
+}
+
+.bg-indigo-600,
+.bg-emerald-600 {
+  transition: box-shadow 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.bg-indigo-600:hover,
+.bg-emerald-600:hover {
+  box-shadow: 0 0 16px rgb(168 85 247 / 38%);
+}
+
+.bg-white.border-slate-200 {
+  box-shadow: 0 0 14px rgb(168 85 247 / 8%);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #c084fc;
+  outline-offset: 3px;
+}
+
+input[type="checkbox"]:focus-visible {
+  box-shadow: 0 0 0 3px rgb(192 132 252 / 22%), 0 0 12px rgb(168 85 247 / 28%);
+}
+
+progress {
+  border: 1px solid #49365f;
+  border-radius: 2px;
+  background: #15111f;
+  box-shadow: 0 0 10px rgb(168 85 247 / 16%);
+}
+
+progress::-webkit-progress-bar {
+  border-radius: 2px;
+  background: #15111f;
+}
+
+progress::-webkit-progress-value {
+  border-radius: 2px;
+  background: #c084fc;
+  box-shadow: 0 0 9px rgb(168 85 247 / 70%);
+}
+
+progress::-moz-progress-bar {
+  border-radius: 2px;
+  background: #c084fc;
+  box-shadow: 0 0 9px rgb(168 85 247 / 70%);
+}
+
+.fc {
+  --fc-border-color: #49365f;
+  --fc-page-bg-color: #241b33;
+  --fc-neutral-bg-color: #1c1628;
+  --fc-neutral-text-color: #c4b5fd;
+  --fc-today-bg-color: rgb(168 85 247 / 12%);
+  --fc-now-indicator-color: #c084fc;
+  font-family: var(--font-sans);
+}
+
+.fc .fc-button-primary {
+  border-color: #a855f7;
+  background-color: #a855f7;
+  color: #15111f;
+}
+
+.fc .fc-button-primary:hover,
+.fc .fc-button-primary:focus {
+  border-color: #9333ea;
+  background-color: #9333ea;
+  box-shadow: 0 0 12px rgb(168 85 247 / 32%);
+}
+
+.fc .fc-button-primary:disabled {
+  border-color: #49365f;
+  background-color: #49365f;
+}
+
+.fc .fc-col-header-cell-cushion,
+.fc .fc-daygrid-day-number,
+.fc .fc-list-day-text,
+.fc .fc-list-day-side-text {
+  color: #d8c8ed;
+}
+
+.fc .fc-daygrid-event {
+  border-color: transparent;
+  padding: 2px 4px;
+}

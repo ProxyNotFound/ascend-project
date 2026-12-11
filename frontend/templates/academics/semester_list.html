@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Semester · ASCEND{% endblock %}
+{% block content %}
+<header class="mb-6 flex flex-wrap items-end justify-between gap-4"><div><a class="text-sm font-medium text-indigo-700" href="{% url 'academics:overview' %}">← Akademik</a><h1 class="mt-2 text-3xl font-bold">Semester</h1></div><a class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white" href="{% url 'academics:semester_create' %}">Tambah semester</a></header>
+<section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="overflow-x-auto"><table class="w-full min-w-[680px] text-left text-sm">
+    <thead class="bg-slate-100 text-xs uppercase text-slate-500"><tr><th class="px-5 py-3">Semester</th><th class="px-5 py-3">Tanggal</th><th class="px-5 py-3">Mata kuliah</th><th class="px-5 py-3">Status</th><th class="px-5 py-3">Aksi</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for semester in semesters %}<tr class="transition-colors hover:bg-indigo-50"><td class="px-5 py-4 font-semibold">{{ semester.get_term_display }} {{ semester.academic_year }}</td><td class="px-5 py-4">{{ semester.start_date|date:"d M Y" }} – {{ semester.end_date|date:"d M Y" }}</td><td class="px-5 py-4">{{ semester.courses.count }}</td><td class="px-5 py-4">{% if semester.is_current %}Aktif{% else %}Selesai/akan datang{% endif %}</td><td class="px-5 py-4"><a class="font-medium text-indigo-700" href="{% url 'academics:semester_update' semester.pk %}">Ubah</a><span class="px-1 text-slate-300">·</span><a class="font-medium text-rose-700" href="{% url 'academics:semester_delete' semester.pk %}">Hapus</a></td></tr>
+      {% empty %}<tr><td class="px-5 py-8 text-center text-slate-500" colspan="5">Belum ada semester. Tambahkan semester pertama Anda.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<p class="mt-4"><a class="text-sm font-semibold text-indigo-700" href="{% url 'academics:course_list' %}">Lihat semua mata kuliah →</a></p>
+{% endblock %}

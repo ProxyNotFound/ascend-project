@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Jadwal · ASCEND{% endblock %}
+{% block content %}
+<header class="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p class="text-sm font-semibold text-indigo-700">Tasks & Schedule</p><h1 class="mt-1 text-3xl font-bold">Jadwal</h1></div><div class="flex gap-2"><a class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold" href="{% url 'tasks:task_list' %}">Tugas</a><a class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" href="{% url 'tasks:schedule_create' %}">Tambah jadwal</a></div></header>
+<section class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div id="schedule-calendar" data-events-url="{{ calendar_events_url }}" data-create-url="{% url 'tasks:schedule_create' %}" class="min-h-[520px]" aria-label="Kalender jadwal dan tenggat tugas"></div>
+  <div id="calendar-event-details" class="mt-4 hidden rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-sm" aria-live="polite"></div>
+</section>
+<section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="overflow-x-auto"><table class="w-full min-w-[700px] text-left text-sm">
+    <thead class="bg-slate-100 text-xs uppercase text-slate-500"><tr><th class="px-5 py-3">Tanggal & waktu</th><th class="px-5 py-3">Kegiatan</th><th class="px-5 py-3">Kategori / mata kuliah</th><th class="px-5 py-3">Lokasi</th><th class="px-5 py-3">Aksi</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for schedule in schedules %}<tr class="transition-colors hover:bg-indigo-50"><td class="whitespace-nowrap px-5 py-4 font-medium">{{ schedule.event_date|date:"d M Y" }}<br><span class="text-xs text-slate-500">{{ schedule.start_time|time:"H:i" }}–{{ schedule.end_time|time:"H:i" }}</span></td><td class="px-5 py-4 font-semibold">{{ schedule.title }}</td><td class="px-5 py-4">{{ schedule.get_category_display }}{% if schedule.course %}<br><span class="text-xs text-slate-500">{{ schedule.course.code }}</span>{% endif %}</td><td class="px-5 py-4">{{ schedule.location|default:"—" }}</td><td class="whitespace-nowrap px-5 py-4"><a class="font-medium text-indigo-700" href="{% url 'tasks:schedule_update' schedule.pk %}">Ubah</a><span class="px-1 text-slate-300">·</span><a class="font-medium text-rose-700" href="{% url 'tasks:schedule_delete' schedule.pk %}">Hapus</a></td></tr>
+      {% empty %}<tr><td class="px-5 py-8 text-center text-slate-500" colspan="5">Belum ada jadwal yang dicatat.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/dist/calendar.js' %}"></script>{% endblock %}

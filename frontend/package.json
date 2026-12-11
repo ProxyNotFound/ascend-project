@@ -1,0 +1,22 @@
+{
+  "name": "ascend-frontend",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:css && npm run build:js",
+    "watch": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css --watch",
+    "build:css": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css --minify",
+    "build:js": "esbuild ./static/js/calendar.js ./static/js/dashboard.js ./static/js/focus-timer.js ./static/js/gpa-simulator.js --bundle --minify --outdir=./static/js/dist"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.1.0"
+  },
+  "dependencies": {
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/timegrid": "^6.1.22",
+    "chart.js": "^4.6.3"
+  }
+}

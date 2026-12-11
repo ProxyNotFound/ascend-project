@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Tugas · ASCEND{% endblock %}
+{% block content %}
+<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div><p class="text-sm font-semibold text-indigo-700">Tasks & Schedule</p><h1 class="mt-1 text-3xl font-bold">Tugas</h1></div>
+  <div class="flex gap-2"><a class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold" href="{% url 'tasks:schedule_list' %}">Lihat jadwal</a><a class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" href="{% url 'tasks:task_create' %}">Tambah tugas</a></div>
+</header>
+<section class="space-y-3">
+  {% for task in tasks %}
+    <article class="flex flex-col justify-between gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-indigo-500 sm:flex-row sm:items-center">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2"><h2 class="font-bold">{{ task.title }}</h2><span class="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">{{ task.get_status_display }}</span><span class="rounded-full bg-indigo-50 px-2 py-1 text-xs text-indigo-700">{{ task.get_category_display }}</span></div>
+        <p class="mt-1 text-sm text-slate-500">{% if task.course %}{{ task.course.code }} · {% endif %}Prioritas {{ task.get_priority_display }}{% if task.due_at %} · Tenggat {{ task.due_at|date:"d M Y, H:i" }}{% endif %}</p>
+        {% if task.description %}<p class="mt-2 text-sm text-slate-600">{{ task.description }}</p>{% endif %}
+      </div>
+      <div class="flex shrink-0 gap-3 text-sm"><a class="font-semibold text-indigo-700" href="{% url 'tasks:task_update' task.pk %}">Ubah</a><a class="font-semibold text-rose-700" href="{% url 'tasks:task_delete' task.pk %}">Hapus</a></div>
+    </article>
+  {% empty %}
+    <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"><h2 class="font-bold">Belum ada tugas</h2><p class="mt-2 text-sm text-slate-500">Catat tugas akademik atau personal pertama Anda.</p><a class="mt-4 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" href="{% url 'tasks:task_create' %}">Tambah tugas</a></div>
+  {% endfor %}
+</section>
+{% endblock %}

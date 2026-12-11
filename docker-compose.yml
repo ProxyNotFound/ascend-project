@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mariadb:12.3.4
+    environment:
+      MARIADB_DATABASE: ascend_db
+      MARIADB_USER: ascend_app
+      MARIADB_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${DOCKER_ROOT_PASSWORD:?Set DOCKER_ROOT_PASSWORD in .env}
+    volumes:
+      - ascend_mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DB_NAME: ascend_db
+      DB_USER: ascend_app
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DEBUG: "True"
+      DJANGO_ALLOWED_HOSTS: 127.0.0.1,localhost
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  ascend_mariadb_data:

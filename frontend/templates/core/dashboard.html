@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard · ASCEND{% endblock %}
+{% block content %}
+<header class="mb-8">
+  <p class="text-sm font-semibold text-indigo-700">{{ today|date:"l, d F Y" }}</p>
+  <h1 class="mt-1 text-3xl font-bold tracking-tight">Halo, {{ user.first_name|default:user.username }}</h1>
+  <p class="mt-2 text-slate-500">Lihat progres Anda dan tentukan langkah berikutnya.</p>
+</header>
+
+<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <p class="text-sm text-slate-500">IPS semester ini</p><p class="mt-2 text-3xl font-bold text-[#E9D5FF]">{{ semester_gpa|default:"—" }}</p>
+    <p class="mt-1 text-sm text-slate-500">{% if current_semester %}{{ current_semester }}{% else %}Belum ada semester aktif{% endif %}</p>
+  </article>
+  <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <p class="text-sm text-slate-500">IPK keseluruhan</p><p class="mt-2 text-3xl font-bold text-[#E9D5FF]">{{ cumulative_gpa|default:"—" }}</p>
+    <a class="mt-1 inline-block text-sm font-medium text-indigo-700" href="{% url 'academics:overview' %}">Lihat akademik →</a>
+  </article>
+  <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <p class="text-sm text-slate-500">Level & XP</p><p class="mt-2 text-3xl font-bold text-[#E9D5FF] [text-shadow:0_0_12px_rgba(168,85,247,0.55)]">Lv. {{ progress.level }}</p>
+    <p class="mt-1 text-sm text-slate-500">{{ progress.xp }} XP · {{ progress.xp_in_current_level }}/100 menuju level berikutnya</p>
+  </article>
+  <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <p class="text-sm text-slate-500">Habit periode ini</p><p class="mt-2 text-3xl font-bold text-[#E9D5FF]">{{ completed_habits }}/{{ active_habit_count }}</p>
+    <a class="mt-1 inline-block text-sm font-medium text-indigo-700" href="{% url 'habits:habit_list' %}">Buka kebiasaan →</a>
+  </article>
+</section>
+
+<section class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div><p class="text-sm font-semibold text-indigo-700">Weekly review</p><h2 class="mt-1 text-xl font-bold">{{ weekly_review.week_start|date:"d M" }} – {{ weekly_review.week_end|date:"d M Y" }}</h2></div>
+    <div class="flex gap-2"><a class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium" href="?week={{ previous_week|date:'Y-m-d' }}">← Minggu lalu</a><a class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium" href="?week={{ next_week|date:'Y-m-d' }}">Minggu berikutnya →</a></div>
+  </div>
+  <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+    <article class="rounded-lg bg-slate-50 p-4"><p class="text-sm text-slate-500">Tugas selesai</p><p class="mt-1 text-2xl font-bold">{{ weekly_review.completed_task_count }}</p></article>
+    <article class="rounded-lg bg-slate-50 p-4"><p class="text-sm text-slate-500">Tugas tertunda minggu ini</p><p class="mt-1 text-2xl font-bold">{{ weekly_review.pending_task_count }}</p></article>
+    <article class="rounded-lg bg-slate-50 p-4"><p class="text-sm text-slate-500">Tugas terlambat</p><p class="mt-1 text-2xl font-bold">{{ weekly_review.overdue_task_count }}</p></article>
+    <article class="rounded-lg bg-slate-50 p-4"><p class="text-sm text-slate-500">Habit tercapai</p><p class="mt-1 text-2xl font-bold">{{ weekly_review.habit_percentage }}%</p><p class="text-xs text-slate-500">{{ weekly_review.habit_completed }}/{{ weekly_review.habit_target }} target</p></article>
+    <article class="rounded-lg bg-slate-50 p-4"><p class="text-sm text-slate-500">XP minggu ini</p><p class="mt-1 text-2xl font-bold text-[#E9D5FF]">{{ weekly_review.xp_earned }} XP</p></article>
+  </div>
+  <div class="mt-6 grid gap-5 lg:grid-cols-3">
+    <article><h3 class="mb-2 text-sm font-semibold">Tugas selesai per hari</h3><div class="h-56"><canvas id="weekly-task-chart" aria-label="Grafik tugas selesai per hari"></canvas></div></article>
+    <article><h3 class="mb-2 text-sm font-semibold">Konsistensi harian habit</h3><div class="h-56"><canvas id="weekly-habit-chart" aria-label="Grafik konsistensi habit harian"></canvas></div></article>
+    <article><h3 class="mb-2 text-sm font-semibold">XP minggu ini (kumulatif)</h3><div class="h-56"><canvas id="weekly-xp-chart" aria-label="Grafik XP kumulatif mingguan"></canvas></div></article>
+  </div>
+  <div class="mt-5 border-t border-slate-100 pt-4">
+    <h3 class="font-semibold">Tujuan aktif</h3>
+    <div class="mt-2 grid gap-3 sm:grid-cols-2">
+      {% for row in weekly_review.goals %}<div><div class="flex justify-between gap-3 text-sm"><span>{{ row.goal.title }}</span><span>{{ row.progress }}%</span></div><progress class="mt-1 h-2 w-full" max="100" value="{{ row.progress }}"></progress></div>
+      {% empty %}<p class="text-sm text-slate-500">Belum ada tujuan aktif.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="mt-6 grid gap-6 xl:grid-cols-2">
+  <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-bold">Tugas mendatang</h2><a class="text-sm font-semibold text-indigo-700" href="{% url 'tasks:task_list' %}">Semua tugas</a></div>
+    {% for task in upcoming_tasks %}
+      <div class="mt-4 flex items-start justify-between gap-4 border-t border-slate-100 pt-3">
+        <div><p class="font-medium">{{ task.title }}</p><p class="text-sm text-slate-500">{% if task.course %}{{ task.course.code }} · {% endif %}{{ task.get_status_display }}</p></div>
+        <time class="shrink-0 text-sm text-slate-500">{{ task.due_at|date:"d M, H:i" }}</time>
+      </div>
+    {% empty %}<p class="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Belum ada tugas mendatang.</p>{% endfor %}
+  </article>
+  <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-bold">Jadwal hari ini</h2><a class="text-sm font-semibold text-indigo-700" href="{% url 'tasks:schedule_list' %}">Semua jadwal</a></div>
+    {% for schedule in today_schedule %}
+      <div class="mt-4 flex items-start gap-4 border-t border-slate-100 pt-3">
+        <time class="w-24 shrink-0 text-sm font-semibold text-indigo-700">{{ schedule.start_time|time:"H:i" }}–{{ schedule.end_time|time:"H:i" }}</time>
+        <div><p class="font-medium">{{ schedule.title }}</p><p class="text-sm text-slate-500">{{ schedule.location|default:"Lokasi belum diatur" }}{% if schedule.course %} · {{ schedule.course.code }}{% endif %}</p></div>
+      </div>
+    {% empty %}<p class="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Tidak ada jadwal untuk hari ini.</p>{% endfor %}
+  </article>
+  <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-bold">Progress tujuan</h2><a class="text-sm font-semibold text-indigo-700" href="{% url 'goals:goal_list' %}">Semua tujuan</a></div>
+    {% for row in goal_rows %}
+      <div class="mt-4 border-t border-slate-100 pt-3"><div class="flex justify-between gap-4"><p class="font-medium">{{ row.goal.title }}</p><span class="text-sm text-slate-500">{{ row.progress }}%</span></div><progress class="mt-2 h-2 w-full accent-indigo-600" max="100" value="{{ row.progress }}">{{ row.progress }}%</progress></div>
+    {% empty %}<p class="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Tambahkan tujuan pertama Anda.</p>{% endfor %}
+  </article>
+  <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-bold">Quest periode ini</h2><a class="text-sm font-semibold text-indigo-700" href="{% url 'progression:overview' %}">Progress RPG</a></div>
+    {% for quest in quests %}
+      <div class="mt-4 flex items-center justify-between gap-4 border-t border-slate-100 pt-3"><div><p class="font-medium">{{ quest.title }}</p><p class="text-sm text-slate-500">{{ quest.get_frequency_display }} · {{ quest.xp_reward }} XP</p></div><span class="text-sm font-semibold {% if quest.is_completed %}text-emerald-700{% else %}text-amber-700{% endif %}">{% if quest.is_completed %}Selesai{% else %}Berjalan{% endif %}</span></div>
+    {% empty %}<p class="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Belum ada quest untuk periode ini.</p>{% endfor %}
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}
+{{ weekly_review.chart_data|json_script:"weekly-review-data" }}
+<script defer src="{% static 'js/dist/dashboard.js' %}"></script>
+{% endblock %}

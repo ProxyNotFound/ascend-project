@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}ASCEND — Build Your Progress{% endblock %}
+{% block content %}
+<section class="grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-24">
+  <div>
+    <span class="rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700">Academic & Personal Development System</span>
+    <h1 class="mt-6 max-w-2xl text-5xl font-black tracking-tight text-slate-950 sm:text-6xl">Build Your Progress.<br><span class="text-indigo-600">Shape Your Future.</span></h1>
+    <p class="mt-6 max-w-xl text-lg leading-8 text-slate-600">Kelola akademik, tugas, kebiasaan, dan tujuan dalam satu ruang yang membantu Anda bertumbuh secara konsisten.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="{% url 'accounts:register' %}" class="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-indigo-700">Buat akun gratis</a>
+      <a href="{% url 'accounts:login' %}" class="rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50">Saya sudah punya akun</a>
+    </div>
+  </div>
+  <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-[#15111F] to-[#38264F] p-8 text-white shadow-xl sm:p-12">
+    <span aria-hidden="true" class="absolute right-8 top-8 size-2 bg-[#E9D5FF] shadow-[0_0_12px_#A855F7]"></span>
+    <p class="text-sm font-semibold uppercase tracking-widest text-indigo-100">Enam ruang untuk berkembang</p>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+      <li class="rounded-xl bg-white/10 p-4">Dashboard personal</li>
+      <li class="rounded-xl bg-white/10 p-4">Manajemen akademik</li>
+      <li class="rounded-xl bg-white/10 p-4">Tugas & jadwal</li>
+      <li class="rounded-xl bg-white/10 p-4">Habit tracking</li>
+      <li class="rounded-xl bg-white/10 p-4">Goal & milestone</li>
+      <li class="rounded-xl bg-white/10 p-4">XP & quest</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ASCEND — Build Your Progress. Shape Your Future.">
+  <title>{% block title %}ASCEND{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block styles %}{% endblock %}
+</head>
+<body class="min-h-screen">
+  {% if user.is_authenticated %}
+    <div class="min-h-screen lg:flex">
+      <aside class="border-b border-slate-200 bg-white px-5 py-5 lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r">
+        <a href="{% url 'core:dashboard' %}" class="text-xl font-black tracking-tight text-indigo-700">ASCEND</a>
+        <p class="mb-5 text-xs text-slate-500">Build Your Progress. Shape Your Future.</p>
+        <nav class="flex gap-2 overflow-x-auto pb-2 text-sm lg:flex-col lg:overflow-visible">
+          <a class="rounded px-3 py-2 transition-colors {% if request.resolver_match.app_name == 'core' %}bg-indigo-600 text-slate-950 shadow-[0_0_12px_rgba(168,85,247,0.3)]{% else %}text-slate-700 hover:bg-indigo-50 hover:text-indigo-300{% endif %}" href="{% url 'core:dashboard' %}">Dashboard</a>
+          <a class="rounded px-3 py-2 transition-colors {% if request.resolver_match.app_name == 'academics' %}bg-indigo-600 text-slate-950 shadow-[0_0_12px_rgba(168,85,247,0.3)]{% else %}text-slate-700 hover:bg-indigo-50 hover:text-indigo-300{% endif %}" href="{% url 'academics:overview' %}">Akademik</a>
+          <a class="rounded px-3 py-2 transition-colors {% if request.resolver_match.app_name == 'tasks' %}bg-indigo-600 text-slate-950 shadow-[0_0_12px_rgba(168,85,247,0.3)]{% else %}text-slate-700 hover:bg-indigo-50 hover:text-indigo-300{% endif %}" href="{% url 'tasks:task_list' %}">Tugas</a>
+          <a class="rounded px-3 py-2 transition-colors {% if request.resolver_match.app_name == 'tasks' and request.resolver_match.url_name|slice:':8' == 'schedule' %}bg-indigo-600 text-slate-950 shadow-[0_0_12px_rgba(168,85,247,0.3)]{% else %}text-slate-700 hover:bg-indigo-50 hover:text-indigo-300{% endif %}" href="{% url 'tasks:schedule_list' %}">Jadwal</a>
+          <a class="rounded px-3 py-2 transition-colors {% if request.resolver_match.url_name == 'focus_timer' %}bg-indigo-600 text-slate-950 shadow-[0_0_12px_rgba(168,85,247,0.3)]{% else %}text-slate-700 hover:bg-indigo-50 hover:text-indigo-300{% endif %}" href="{% url 'tasks:focus_timer' %}">Timer fokus</a>
+          <a class="rounded px-3 py-2 transition-colors {% if request.resolver_match.app_name == 'habits' %}bg-indigo-600 text-slate-950 shadow-[0_0_12px_rgba(168,85,247,0.3)]{% else %}text-slate-700 hover:bg-indigo-50 hover:text-indigo-300{% endif %}" href="{% url 'habits:habit_list' %}">Kebiasaan</a>
+          <a class="rounded px-3 py-2 transition-colors {% if request.resolver_match.app_name == 'goals' %}bg-indigo-600 text-slate-950 shadow-[0_0_12px_rgba(168,85,247,0.3)]{% else %}text-slate-700 hover:bg-indigo-50 hover:text-indigo-300{% endif %}" href="{% url 'goals:goal_list' %}">Tujuan</a>
+          <a class="rounded px-3 py-2 transition-colors {% if request.resolver_match.app_name == 'progression' %}bg-indigo-600 text-slate-950 shadow-[0_0_12px_rgba(168,85,247,0.3)]{% else %}text-slate-700 hover:bg-indigo-50 hover:text-indigo-300{% endif %}" href="{% url 'progression:overview' %}">Progress RPG</a>
+        </nav>
+        <div class="mt-5 border-t border-slate-100 pt-4 text-sm">
+          <a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-50" href="{% url 'accounts:settings' %}">Pengaturan akun</a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="px-3 py-2">
+            {% csrf_token %}
+            <button type="submit" class="text-left text-slate-600 hover:text-rose-700">Keluar</button>
+          </form>
+          <p class="px-3 pt-2 text-xs text-slate-400">{{ user.username }}</p>
+        </div>
+      </aside>
+  {% else %}
+    <header class="border-b border-slate-200 bg-white">
+      <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+        <a href="{% url 'core:landing' %}" class="text-xl font-black tracking-tight text-indigo-700">ASCEND</a>
+        <div class="flex items-center gap-3 text-sm">
+          <a class="font-medium text-slate-600 hover:text-indigo-700" href="{% url 'accounts:login' %}">Masuk</a>
+          <a class="rounded px-4 py-2 font-semibold text-white transition-colors hover:bg-indigo-700 hover:shadow-[0_0_16px_rgba(168,85,247,0.4)] bg-indigo-600" href="{% url 'accounts:register' %}">Mulai sekarang</a>
+        </div>
+      </nav>
+    </header>
+  {% endif %}
+  <main class="{% if user.is_authenticated %}min-w-0 flex-1 px-4 py-6 sm:px-7 lg:px-10 lg:py-9{% else %}mx-auto max-w-7xl px-5 py-8{% endif %}">
+    {% include "components/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if user.is_authenticated %}</div>{% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>
